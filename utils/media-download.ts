@@ -1,6 +1,10 @@
 import { addTextToImage, addTextToVideo } from "./text-overlays";
 import { logger } from "./logger";
 import { createBlobUrl } from "./blob-utils";
+import {
+  ensureSubredditInPath,
+  sanitizeDownloadPath,
+} from "./filename-utils";
 import { DownloadImageOptions, DownloadVideoOptions } from "@/types";
 import { compact } from "es-toolkit";
 
@@ -143,10 +147,14 @@ export async function downloadGalleryImages(options: DownloadImageOptions) {
       ? `_gallery_${getCurrentTimestamp()}`
       : "";
 
+  const baseFolderDestination = ensureSubredditInPath(
+    folderDestination,
+    subredditName,
+  );
   const finalFolderDestination =
     useGalleryFolders && urls.length > 1
-      ? `${folderDestination}/${subredditName}${galleryFolderSuffix}`
-      : folderDestination;
+      ? `${baseFolderDestination}${galleryFolderSuffix}`
+      : baseFolderDestination;
 
   const results = await Promise.all(
     urls.map(async (url, index) => {
@@ -261,7 +269,9 @@ export async function downloadVideo(options: DownloadVideoOptions) {
       extension,
       title: postTitle,
     });
-    const outputPath = sanitizeDownloadPath(`${folderDestination}/${filename}`);
+    const outputPath = sanitizeDownloadPath(
+      `${ensureSubredditInPath(folderDestination, subredditName)}/${filename}`,
+    );
 
     // If text overlay is enabled and we have a title, process the video
     if (addTitleToVideo && postTitle) {

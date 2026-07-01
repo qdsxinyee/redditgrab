@@ -70,3 +70,22 @@ export function getCurrentTimestamp(): string {
   const now = new Date();
   return now.toISOString().slice(0, 19).replace(/[T:]/g, "-");
 }
+
+/**
+ * Ensure a subreddit name appears as a path segment. If the processed
+ * folderDestination already contains it (e.g. "Reddit Downloads/cpp" from the
+ * "{subreddit}" placeholder), leave it alone. Otherwise append it so single
+ * images/videos still end up under their subreddit folder when the user has
+ * cleared or reset the setting to a plain folder like "Reddit Downloads".
+ */
+export function ensureSubredditInPath(
+  path: string,
+  subredditName: string,
+): string {
+  if (!subredditName || subredditName === "unknown") return path;
+  const segments = path.split("/");
+  if (!segments.includes(subredditName)) {
+    return `${path}/${subredditName}`;
+  }
+  return path;
+}
